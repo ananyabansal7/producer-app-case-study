@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Renegade producer app</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#242B3E}a:hover{color:#7A5A2E}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#FBFBF9;font-family:'Inter',system-ui,sans-serif;color:#1C2230;display:flex;flex-direction:column;overflow:hidden">
+<header style="flex:none;background:#FFFFFF;border-bottom:1px solid #E4E0D8;padding:12px 20px;display:flex;justify-content:space-between;align-items:center">
+<img src="/_blob/2f10a35f77cb5e33716faad35c100edc" alt="Renegade Insurance" style="height:30px;width:auto">
+<span style="display:flex;align-items:center;gap:8px"><span style="font-size:13px;color:#5A6577">Producer</span><span aria-label="Dave Miller" style="width:34px;height:34px;border-radius:50%;background:#242B3E;color:#FFFFFF;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">DM</span></span>
+</header>
+<div ref="{{scrollRef}}" style="flex:1;overflow-y:auto;display:flex;flex-direction:column">
+
+<sc-if value="{{isDash}}" hint-placeholder-val="{{ true }}">
+<div style="background:#242B3E;color:#FFFFFF;padding:20px 20px 22px;display:flex;flex-direction:column;gap:4px">
+<p style="margin:0;font-size:15px;color:#D9C7A8">Monday, 30 November 2026</p>
+<h1 style="margin:0;font-family:'Plus Jakarta Sans',sans-serif;font-size:28px;line-height:1.2;font-weight:800">Good morning, Dave</h1>
+<p style="margin:0;font-size:16px;color:#E6E8EE">Here’s what needs you today.</p>
+</div>
+<div style="padding:16px 20px 24px;display:flex;flex-direction:column;gap:14px;margin-top:-8px">
+<a href="AppetiteInbox.dc.html" style="text-decoration:none;color:inherit;background:#F3ECE2;border:1px solid #DCCBB0;border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+<span style="display:flex;flex-direction:column;gap:3px"><span style="font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#7A5A2E">Appetite review</span><span style="font-size:18px;font-weight:700">3 rules waiting for confirmation</span><span style="font-size:14px;color:#5A6577">New Meridian rule · Granite conflict · Ironclad re-check overdue</span></span>
+<span style="font-size:24px;color:#7A5A2E" aria-hidden="true">›</span>
+</a>
+
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<button onClick="{{goLeads}}" style="text-align:left;font:inherit;color:inherit;background:#FFFFFF;border:1px solid #E4E0D8;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;cursor:pointer"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:26px;font-weight:800;color:#9B1C1C">{{attLeads}}</span><span style="font-size:15px;font-weight:600">Leads at risk</span></button>
+<button onClick="{{goQuotes}}" style="text-align:left;font:inherit;color:inherit;background:#FFFFFF;border:1px solid #E4E0D8;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;cursor:pointer"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:26px;font-weight:800;color:#9B1C1C">{{attQuotes}}</span><span style="font-size:15px;font-weight:600">Quotes need you</span></button>
+<button onClick="{{goRen}}" style="text-align:left;font:inherit;color:inherit;background:#FFFFFF;border:1px solid #E4E0D8;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;cursor:pointer"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:26px;font-weight:800;color:#9B1C1C">{{attRen}}</span><span style="font-size:15px;font-weight:600">Renewals at risk</span></button>
+<button onClick="{{goOver}}" style="text-align:left;font:inherit;color:inherit;background:#FFFFFF;border:1px solid #E4E0D8;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;cursor:pointer"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:26px;font-weight:800;color:#7A4E0B">{{overdue}}</span><span style="font-size:15px;font-weight:600">Follow-ups overdue</span></button>
+</div>
+
+<h2 style="margin:6px 0 0;font-family:'Plus Jakarta Sans',sans-serif;font-size:19px">Today’s priorities</h2>
+<sc-for list="{{pri}}" as="p" hint-placeholder-count="3">
+<button onClick="{{p.go}}" style="text-align:left;font:inherit;color:inherit;background:#FFFFFF;border:1px solid #E4E0D8;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;cursor:pointer">
+<span style="display:flex;justify-content:space-between;gap:8px;width:100%"><span style="font-size:17px;font-weight:700">{{p.co}}</span><span style="flex:none;font-size:12px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:#7A5A2E">{{p.kind}}</span></span>
+<span style="font-size:15px"><b>Why:</b> {{p.why}}</span>
+<span style="font-size:14px;color:#5A6577"><b>Evidence:</b> {{p.ev}}</span>
+<span style="font-size:15px;font-weight:700;color:#242B3E">Next: {{p.next}} ›</span>
+</button>
+</sc-for>
+
+<div style="background:#FFFFFF;border:1px solid #E4E0D8;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px">
+<span style="align-self:flex-start;background:#F3ECE2;color:#7A5A2E;font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px">Assistant · overnight</span>
+<span style="font-size:16px">Checked <b>{{nNew}} new leads</b> against market rules and required fields</span>
+<span style="font-size:16px">Sent follow-ups to <b>{{aiChased}} markets</b> silent since day 3</span>
+<a href="ActivityLog.dc.html" style="font-size:16px;font-weight:700;min-height:44px;display:flex;align-items:center">See each action · undo ›</a>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<div style="background:#F2F2F2;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column"><span style="font-size:22px;font-weight:700">{{nNew}}</span><span style="font-size:13px;color:#5A6577">new leads</span></div>
+<div style="background:#F2F2F2;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column"><span style="font-size:22px;font-weight:700">{{nOpen}}</span><span style="font-size:13px;color:#5A6577">in market</span></div>
+<div style="background:#F2F2F2;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column"><span style="font-size:22px;font-weight:700">{{nRen}}</span><span style="font-size:13px;color:#5A6577">renew ≤90 days</span></div>
+</div>
+<p style="margin:0;font-size:13px;color:#5A6577">Prototype. Real rows from the data pack, replayed as of 30 Nov 2026; names are made up and renewal dates are moved forward one year.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{showLeadList}}" hint-placeholder-val="{{ false }}">
+<div style="padding:18px 20px 24px;display:flex;flex-direction:column;gap:12px">
+<h1 style="margin:0;font-family:'Plus Jakarta Sans',sans-serif;font-size:26px">Leads</h1>
+<div style="display:flex;gap:8px">
+<sc-for list="{{stages}}" as="c" hint-placeholder-count="3"><button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="flex:1;min-height:44px;border-radius:10px;border:1px solid {{c.bd}};background:{{c.bg}};color:{{c.fg}};font:inherit;font-size:15px;font-weight:600;cursor:pointer">{{c.label}}</button></sc-for>
+</div>
+<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px">
+<sc-for list="{{lchips}}" as="c" hint-placeholder-count="5"><button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid {{c.bd}};background:{{c.bg}};color:{{c.fg}};font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap">{{c.label}}</button></sc-for>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px;color:#5A6577">{{lcount}} leads · newest first</span><button onClick="{{toggleMore}}" style="min-height:40px;border:0;background:transparent;font:inherit;font-size:14px;font-weight:700;color:#242B3E;cursor:pointer;padding:0">{{moreLabel}}</button></div>
+<sc-if value="{{more}}" hint-placeholder-val="{{ false }}">
+<div style="background:#FFFFFF;border:1px solid #E4E0D8;border-radius:12px;padding:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:#5A6577">Business type<select value="{{flBt.val}}" onChange="{{flBt.change}}" style="font:inherit;font-size:15px;min-height:44px;border:1px solid #CFC8BC;border-radius:10px;background:#FFFFFF;color:#1C2230">__OPT_BT__</select></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:#5A6577">State<select value="{{flSt.val}}" onChange="{{flSt.change}}" style="font:inherit;font-size:15px;min-height:44px;border:1px solid #CFC8BC;border-radius:10px;background:#FFFFFF;color:#1C2230">__OPT_ST__</select></label>
+<label style="grid-column:1 / -1;display:flex;flex-direction:column;gap:4px;font-size:13px;color:#5A6577">Lead source<select value="{{flSrc.val}}" onChange="{{flSrc.change}}" style="font:inherit;font-size:15px;min-height:44px;border:1px solid #CFC8BC;border-radius:10px;background:#FFFFFF;color:#1C2230">__OPT_SRC__</select></label>
+</div>
+</sc-if>
+<sc-for list="{{lrows}}" as="r" hint-placeholder-count="4">
+<button onClick="{{r.open}}" style="text-align:left;font:inherit;color:inherit;background:#FFFFFF;border:1px solid #E4E0D8;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;cursor:pointer">
+<span style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;width:100%"><span style="font-size:17px;font-weight:700">{{r.co}}</span><span style="flex:none;background:{{r.tbg}};color:{{r.tfg}};font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px">{{r.flag}}</span></span>
+<span style="font-size:15px;color:#3A4152">{{r.ct}} · {{r.meta}}</span>
+<span style="height:8px;background:#ECE8E1;border-radius:4px;overflow:hidden;width:100%"><span style="display:block;width:{{r.bar}};height:8px;background:{{r.barc}}"></span></span>
+<span style="font-size:14px;font-weight:600">{{r.intake}}</span>
+<sc-if value="{{r.a.has}}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;color:#9B1C1C">{{r.a.why}} → {{r.a.next}}</span></sc-if>
+<span style="font-size:13px;color:#5A6577">{{r.sub}}</span>
+</button>
+</sc-for>
+<sc-if value="{{lmore}}" hint-placeholder-val="{{ false }}"><button onClick="{{showMore}}" style="min-height:48px;border-radius:12px;border:1px solid #242B3E;background:#FFFFFF;color:#242B3E;font:inherit;font-size:15px;font-weight:700;cursor:pointer">Show 20 more</button></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{showLeadDetail}}" hint-placeholder-val="{{ false }}">
+<div style="padding:10px 20px 28px;display:flex;flex-direction:column;gap:14px">
+<button onClick="{{back}}" style="align-self:flex-start;min-height:44px;border:0;background:transparent;font:inherit;font-size:16px;font-weight:700;color:#242B3E;cursor:pointer;padding:0">‹ Leads</button>
+<div style="display:flex;flex-direction:column;gap:4px">
+<h1 style="margin:0;font-family:'Plus Jakarta Sans',sans-serif;font-size:25px;line-height:1.2">{{L.co}}</h1>
+<p style="margin:0;font-size:16px;color:#3A4152">{{L.ct}} · {{L.meta}}</p>
+<p style="margin:0;font-size:14px;color:#5A6577">{{L.sub}}</p>
+<p style="margin:0;font-size:14px;color:#5A6577">{{L.facts}}</p>
+</div>
+<sc-if value="{{L.isSub}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{L.goQ}}" style="text-align:left;font:inherit;color:inherit;background:#E6E8EE;border:0;border-radius:12px;padding:12px 14px;min-height:48px;cursor:pointer;font-size:15px"><b>Submitted to {{L.nSub}} markets.</b> Market-by-market status is in Quotes ›</button>
+</sc-if>
+<sc-if value="{{L.a.has}}" hint-placeholder-val="{{ false }}">
+<div style="background:{{L.a.tbg}};border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px">
+<span style="font-size:15px;color:{{L.a.tfg}}"><b>Why at risk:</b> {{L.a.why}}</span>
+<span style="font-size:14px;color:#3A4152"><b>Evidence:</b> {{L.a.ev}}</span>
+<span style="font-size:15px;font-weight:700;color:#1C2230">Next: {{L.a.next}}</span>
+</div>
+</sc-if>
+
+<div style="background:#FFFFFF;border:1px solid #E4E0D8;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#7A5A2E">Intake</span>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<div style="display:flex;flex-direction:column"><span style="font-size:22px;font-weight:700;color:{{L.barc}}">{{L.pct}}</span><span style="font-size:13px;color:#5A6577">complete</span></div>
+<div style="display:flex;flex-direction:column"><span style="font-size:22px;font-weight:700">{{L.nCrit}}</span><span style="font-size:13px;color:#5A6577">critical fields missing</span></div>
+<div style="display:flex;flex-direction:column"><span style="font-size:22px;font-weight:700">{{L.assess}}</span><span style="font-size:13px;color:#5A6577">markets assessable</span></div>
+</div>
+<div style="height:8px;background:#ECE8E1;border-radius:4px;overflow:hidden"><div style="width:{{L.bar}};height:8px;background:{{L.barc}}"></div></div>
+<span style="font-size:14px"><b>Critical (blocks a submission):</b> {{L.critTxt}}</span>
+<sc-if value="{{L.hasOther}}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;color:#5A6577"><b>Other missing:</b> {{L.other}}</span></sc-if>
+<span style="font-size:13px;color:#5A6577">Complete = share of the 25 standard fields. Critical = fields the candidate markets require. Assessable = markets with everything they need.</span>
+<sc-if value="{{L.canFill}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{L.fill}}" style="min-height:52px;border:0;border-radius:12px;background:#242B3E;color:#FFFFFF;font:inherit;font-size:16px;font-weight:700;cursor:pointer">Fill {{L.nAi}} fields from documents (AI)</button>
+<span style="font-size:13px;color:#5A6577">From the lead form, the company website and public records. You can undo it.</span>
+</sc-if>
+<sc-if value="{{L.filled}}" hint-placeholder-val="{{ false }}">
+<div style="background:#F3ECE2;border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:14px;color:#7A5A2E"><b>Assistant</b> filled {{L.nAi}} fields from documents</span><button onClick="{{L.unfill}}" style="min-height:44px;border:0;background:transparent;font:inherit;font-size:14px;font-weight:700;color:#242B3E;cursor:pointer">Undo</button></div>
+</sc-if>
+</div>
+
+<sc-if value="{{L.needAsk}}" hint-placeholder-val="{{ true }}">
+<div style="background:#FFFFFF;border:1px solid #E4E0D8;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#7A5A2E">Request information from {{L.first}}</span>
+<div style="display:flex;gap:8px"><sc-for list="{{L.chans}}" as="c" hint-placeholder-count="3"><button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="flex:1;min-height:44px;border-radius:10px;border:1px solid {{c.bd}};background:{{c.bg}};color:{{c.fg}};font:inherit;font-size:14px;font-weight:600;cursor:pointer">{{c.label}}</button></sc-for></div>
+<span style="font-size:13px;color:#5A6577">Drafted by the assistant. You review and send it.</span>
+<p style="margin:0;font-size:15px;line-height:1.45;background:#FBFBF9;border:1px solid #E4E0D8;border-radius:10px;padding:12px;white-space:pre-line">{{L.msg}}</p>
+<button onClick="{{L.ask}}" style="min-height:52px;border:0;border-radius:12px;background:#242B3E;color:#FFFFFF;font:inherit;font-size:16px;font-weight:700;cursor:pointer">{{L.sendLabel}}</button>
+</div>
+</sc-if>
+<sc-if value="{{L.asked}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="background:#E3F4E8;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;color:#1E5E34">{{L.askedTxt}}</span><a href="Customer.dc.html" style="font-size:15px;font-weight:700;min-height:44px;display:flex;align-items:center">See what the customer sees ›</a></div>
+</sc-if>
+
+<div style="display:flex;flex-direction:column;gap:2px">
+<h2 style="margin:4px 0 0;font-family:'Plus Jakarta Sans',sans-serif;font-size:19px">Markets</h2>
+<span style="font-size:14px;color:#5A6577">Checked against each market’s recorded appetite. You choose and confirm.</span>
+</div>
+<span style="font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#1E5E34">Eligible · {{L.nElig}}</span>
+<sc-for list="{{L.elig}}" as="m" hint-placeholder-count="3">
+<div style="background:#FFFFFF;border:2px solid {{m.bd}};border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:5px">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span style="font-size:17px;font-weight:700">{{m.name}}</span><span style="flex:none;background:{{m.tbg}};color:{{m.tfg}};font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px">{{m.stat}}</span></div>
+<span style="font-size:14px"><b>Reason:</b> {{m.reason}}</span>
+<span style="font-size:13px;color:#5A6577"><b>Evidence:</b> {{m.evLine}}</span>
+<span style="font-size:13px;color:#3A4152;font-style:italic">{{m.evX}}</span>
+<span style="font-size:13px;color:#5A6577">{{m.rate}}</span>
+<sc-if value="{{m.hasGaps}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#7A4E0B">{{m.gaps}}</span></sc-if>
+<sc-if value="{{m.submitted}}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;font-weight:700;color:#242B3E">{{m.subTxt}}</span></sc-if>
+<sc-if value="{{m.canPick}}" hint-placeholder-val="{{ true }}"><button onClick="{{m.toggle}}" aria-pressed="{{m.on}}" style="min-height:44px;border-radius:10px;border:1px solid #242B3E;background:#FFFFFF;color:#242B3E;font:inherit;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><span style="width:20px;height:20px;border-radius:5px;border:2px solid #242B3E;background:{{m.tick}};display:inline-block"></span>Include in submission</button></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{L.hasRev}}" hint-placeholder-val="{{ false }}">
+<span style="font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#7A4E0B">Needs review · {{L.nRev}}</span>
+<sc-for list="{{L.rev}}" as="m" hint-placeholder-count="1">
+<div style="background:#FFFFFF;border:2px solid {{m.bd}};border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:5px">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span style="font-size:17px;font-weight:700">{{m.name}}</span><span style="flex:none;background:{{m.tbg}};color:{{m.tfg}};font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px">{{m.stat}}</span></div>
+<span style="font-size:14px"><b>Reason:</b> {{m.reason}}</span>
+<span style="font-size:13px;color:#5A6577"><b>Evidence:</b> {{m.evLine}}</span>
+<span style="font-size:13px;color:#3A4152;font-style:italic">{{m.evX}}</span>
+<sc-if value="{{m.has2}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#5A6577"><b>Signal:</b> {{m.ev2Line}}</span><span style="font-size:13px;color:#3A4152;font-style:italic">{{m.ev2X}}</span></sc-if>
+<span style="font-size:13px;color:#5A6577">{{m.rate}}</span>
+<sc-if value="{{m.canConf}}" hint-placeholder-val="{{ true }}"><button onClick="{{m.askConf}}" style="min-height:44px;border-radius:10px;border:1px solid #7A4E0B;background:#FFFFFF;color:#7A4E0B;font:inherit;font-size:14px;font-weight:700;cursor:pointer">Request confirmation</button></sc-if>
+<sc-if value="{{m.confd}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size:14px;font-weight:700;color:#1E5E34">Sent to the appetite inbox for confirmation.</span></sc-if>
+<sc-if value="{{m.canPick}}" hint-placeholder-val="{{ true }}"><button onClick="{{m.toggle}}" aria-pressed="{{m.on}}" style="min-height:44px;border-radius:10px;border:1px solid #242B3E;background:#FFFFFF;color:#242B3E;font:inherit;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><span style="width:20px;height:20px;border-radius:5px;border:2px solid #242B3E;background:{{m.tick}};display:inline-block"></span>Include anyway</button></sc-if>
+</div>
+</sc-for>
+</sc-if>
+<sc-if value="{{L.none}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:15px;background:#FDE8E7;color:#9B1C1C;border-radius:12px;padding:12px">No market is eligible under recorded rules. This lead goes to a person to place by hand; it is never dropped.</p></sc-if>
+<button onClick="{{L.toggleInel}}" style="align-self:flex-start;min-height:44px;border:0;background:transparent;font:inherit;font-size:14px;font-weight:700;color:#242B3E;cursor:pointer;padding:0">{{L.inelLbl}}</button>
+<sc-if value="{{L.showInel}}" hint-placeholder-val="{{ false }}">
+<div style="background:#FFFFFF;border:1px solid #E4E0D8;border-radius:12px;padding:4px 14px">
+<sc-for list="{{L.inel}}" as="m" hint-placeholder-count="3"><div style="padding:8px 0;border-bottom:1px solid #EEECE8;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:700">{{m.name}} <span style="font-weight:400;color:#5A6577">· ineligible · next: exclude</span></span><span style="font-size:14px">{{m.reason}}</span><span style="font-size:12px;color:#5A6577">{{m.src}}</span></div></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{L.canSend}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{L.send}}" style="min-height:56px;border:0;border-radius:14px;background:#242B3E;color:#FFFFFF;font:inherit;font-size:18px;font-weight:700;cursor:pointer">Confirm and submit to {{L.nSel}} markets</button>
+<span style="font-size:13px;color:#5A6577;text-align:center">You confirm the list. The assistant builds each submission in the market’s format. The lead then appears in Quotes and stays findable here under “Submitted”.</span>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{showQuoteList}}" hint-placeholder-val="{{ false }}">
+<div style="padding:18px 20px 24px;display:flex;flex-direction:column;gap:12px">
+<h1 style="margin:0;font-family:'Plus Jakarta Sans',sans-serif;font-size:26px">Quotes</h1>
+<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px">
+<sc-for list="{{qchips}}" as="c" hint-placeholder-count="5"><button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid {{c.bd}};background:{{c.bg}};color:{{c.fg}};font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap">{{c.label}}</button></sc-for>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px;color:#5A6577">{{qcount}} leads · one row per lead · newest first</span><button onClick="{{toggleMore}}" style="min-height:40px;border:0;background:transparent;font:inherit;font-size:14px;font-weight:700;color:#242B3E;cursor:pointer;padding:0">{{moreLabel}}</button></div>
+<sc-if value="{{more}}" hint-placeholder-val="{{ false }}">
+<div style="background:#FFFFFF;border:1px solid #E4E0D8;border-radius:12px;padding:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:#5A6577">Business type<select value="{{fqBt.val}}" onChange="{{fqBt.change}}" style="font:inherit;font-size:15px;min-height:44px;border:1px solid #CFC8BC;border-radius:10px;background:#FFFFFF;color:#1C2230">__OPT_BT__</select></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:#5A6577">State<select value="{{fqSt.val}}" onChange="{{fqSt.change}}" style="font:inherit;font-size:15px;min-height:44px;border:1px solid #CFC8BC;border-radius:10px;background:#FFFFFF;color:#1C2230">__OPT_ST__</select></label>
+<label style="grid-column:1 / -1;display:flex;flex-direction:column;gap:4px;font-size:13px;color:#5A6577">Lead source<select value="{{fqSrc.val}}" onChange="{{fqSrc.change}}" style="font:inherit;font-size:15px;min-height:44px;border:1px solid #CFC8BC;border-radius:10px;background:#FFFFFF;color:#1C2230">__OPT_SRC__</select></label>
+</div>
+</sc-if>
+<sc-for list="{{qrows}}" as="r" hint-placeholder-count="4">
+<button onClick="{{r.open}}" style="text-align:left;font:inherit;color:inherit;background:#FFFFFF;border:1px solid #E4E0D8;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:5px;cursor:pointer">
+<span style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;width:100%"><span style="font-size:17px;font-weight:700">{{r.co}}</span><span style="flex:none;background:{{r.tbg}};color:{{r.tfg}};font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px">{{r.flag}}</span></span>
+<span style="font-size:15px;color:#3A4152">{{r.ct}} · {{r.meta}}</span>
+<span style="font-size:15px;font-weight:600">{{r.counts}}</span>
+<sc-if value="{{r.a.has}}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;color:{{r.a.tfg}}">{{r.a.why}} → {{r.a.next}}</span></sc-if>
+<span style="font-size:13px;color:#5A6577">{{r.sub}}</span>
+</button>
+</sc-for>
+<sc-if value="{{qmore}}" hint-placeholder-val="{{ false }}"><button onClick="{{showMore}}" style="min-height:48px;border-radius:12px;border:1px solid #242B3E;background:#FFFFFF;color:#242B3E;font:inherit;font-size:15px;font-weight:700;cursor:pointer">Show 20 more</button></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{showQuoteDetail}}" hint-placeholder-val="{{ false }}">
+<div style="padding:10px 20px 28px;display:flex;flex-direction:column;gap:14px">
+<button onClick="{{back}}" style="align-self:flex-start;min-height:44px;border:0;background:transparent;font:inherit;font-size:16px;font-weight:700;color:#242B3E;cursor:pointer;padding:0">‹ Quotes</button>
+<div style="display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h1 style="margin:0;font-family:'Plus Jakarta Sans',sans-serif;font-size:25px;line-height:1.2">{{Q.co}}</h1><span style="flex:none;background:{{Q.tbg}};color:{{Q.tfg}};font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;margin-top:4px">{{Q.stage}}</span></div>
+<p style="margin:0;font-size:16px;color:#3A4152">{{Q.ct}} · {{Q.meta}}</p>
+<p style="margin:0;font-size:14px;color:#5A6577">{{Q.sub}}</p>
+<p style="margin:0;font-size:16px;font-weight:700">{{Q.counts}}</p>
+<button onClick="{{Q.goLead}}" style="align-self:flex-start;min-height:40px;border:0;background:transparent;font:inherit;font-size:14px;font-weight:700;color:#242B3E;cursor:pointer;padding:0">Open lead record ›</button>
+</div>
+<sc-if value="{{Q.a.has}}" hint-placeholder-val="{{ false }}">
+<div style="background:{{Q.a.tbg}};border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px">
+<span style="font-size:15px;color:{{Q.a.tfg}}"><b>Why:</b> {{Q.a.why}}</span>
+<span style="font-size:14px;color:#3A4152"><b>Evidence:</b> {{Q.a.ev}}</span>
+<span style="font-size:15px;font-weight:700">Next: {{Q.a.next}}</span>
+</div>
+</sc-if>
+<sc-if value="{{Q.isLost}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:15px;background:#EEECE8;border-radius:12px;padding:12px">Lost: {{Q.lost}}</p></sc-if>
+
+<span style="font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#7A5A2E">Market by market</span>
+<sc-for list="{{Q.subs}}" as="x" hint-placeholder-count="3">
+<div style="background:#FFFFFF;border:1px solid #E4E0D8;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span style="font-size:16px;font-weight:700">{{x.name}}</span><span style="font-size:16px;font-weight:700">{{x.prem}}</span></div>
+<span style="align-self:flex-start;background:{{x.tbg}};color:{{x.tfg}};font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px">{{x.st}}</span>
+<sc-for list="{{x.hist}}" as="h" hint-placeholder-count="2"><span style="font-size:13px;color:#5A6577">• {{h.h}}</span></sc-for>
+<span style="font-size:12px;color:#5A6577">{{x.ap}}</span>
+<sc-if value="{{x.canVer}}" hint-placeholder-val="{{ false }}"><button onClick="{{x.ver}}" style="min-height:44px;border-radius:10px;border:0;background:#242B3E;color:#FFFFFF;font:inherit;font-size:14px;font-weight:700;cursor:pointer">Verify quote: premium, limits, exclusions</button></sc-if>
+<sc-if value="{{x.canFol}}" hint-placeholder-val="{{ false }}"><button onClick="{{x.fol}}" style="min-height:44px;border-radius:10px;border:1px solid #242B3E;background:#FFFFFF;color:#242B3E;font:inherit;font-size:14px;font-weight:700;cursor:pointer">Send follow-up to underwriter</button></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{Q.hasReady}}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{Q.ready}}" as="x" hint-placeholder-count="1">
+<div style="background:#FBFBF9;border:1px dashed #CFC8BC;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span style="font-size:16px;font-weight:700">{{x.name}}</span><span style="flex:none;background:#EEECE8;color:#4A4F5C;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px">Ready to submit · not selected</span></div>
+<span style="font-size:13px;color:#5A6577">Eligible: {{x.why}}</span>
+<button onClick="{{x.add}}" style="min-height:44px;border-radius:10px;border:1px solid #242B3E;background:#FFFFFF;color:#242B3E;font:inherit;font-size:14px;font-weight:700;cursor:pointer">Submit to this market</button>
+</div>
+</sc-for>
+</sc-if>
+
+<sc-if value="{{Q.hasVer}}" hint-placeholder-val="{{ false }}">
+<div style="background:#F3ECE2;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px">
+<span style="align-self:flex-start;background:#FFFFFF;color:#7A5A2E;font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px">Assistant · comparison, not coverage advice</span>
+<span style="font-size:15px">{{Q.cmp}}</span>
+</div>
+<div style="background:#FFFFFF;border:2px solid #242B3E;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;gap:8px;align-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#242B3E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><h2 style="margin:0;font-family:'Plus Jakarta Sans',sans-serif;font-size:17px">Licensed producer only</h2></div>
+<span style="font-size:14px;color:#5A6577">Dave Miller · licence on file. The assistant can’t take these steps.</span>
+<span style="font-size:15px;font-weight:700">1 · Share verified quotes with {{Q.first}}</span>
+<sc-for list="{{Q.vopts}}" as="o" hint-placeholder-count="2"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="min-height:48px;border-radius:10px;border:2px solid {{o.bd}};background:#FFFFFF;color:#1C2230;font:inherit;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:10px;padding:0 12px"><span style="width:20px;height:20px;border-radius:5px;border:2px solid #242B3E;background:{{o.tick}};flex:none"></span>{{o.label}}</button></sc-for>
+<sc-if value="{{Q.notShared}}" hint-placeholder-val="{{ true }}">
+<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer;min-height:44px"><input type="checkbox" onChange="{{Q.shareAckTog}}" style="width:22px;height:22px;flex:none;margin-top:1px"><span>I’ve reviewed these quotes and approve sharing them with {{Q.first}}.</span></label>
+<sc-if value="{{Q.canShare}}" hint-placeholder-val="{{ false }}"><button onClick="{{Q.share}}" style="min-height:52px;border:0;border-radius:12px;background:#242B3E;color:#FFFFFF;font:inherit;font-size:16px;font-weight:700;cursor:pointer">Share with {{Q.first}}</button></sc-if>
+<sc-if value="{{Q.shareHint}}" hint-placeholder-val="{{ true }}"><span style="font-size:13px;color:#5A6577">Pick at least one verified quote and tick the box.</span></sc-if>
+</sc-if>
+<sc-if value="{{Q.isShared}}" hint-placeholder-val="{{ false }}">
+<p role="status" style="margin:0;font-size:14px;color:#1E5E34;background:#E3F4E8;border-radius:10px;padding:10px 12px">{{Q.sharedTxt}}</p>
+<span style="font-size:15px;font-weight:700">2 · Record {{Q.first}}’s decision</span>
+<sc-if value="{{Q.noDec}}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{Q.decOpts}}" as="o" hint-placeholder-count="1"><button onClick="{{o.pick}}" style="min-height:48px;border-radius:10px;border:1px solid #242B3E;background:#FFFFFF;color:#242B3E;font:inherit;font-size:15px;font-weight:700;cursor:pointer">{{o.label}}</button></sc-for>
+<button onClick="{{Q.decNone}}" style="min-height:44px;border:0;background:transparent;font:inherit;font-size:14px;font-weight:700;color:#5A6577;cursor:pointer">Customer declined all</button>
+</sc-if>
+<sc-if value="{{Q.declined}}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;color:#5A6577">Recorded: customer declined. Reason will be asked for the lost-lead report.</span></sc-if>
+<sc-if value="{{Q.accepted}}" hint-placeholder-val="{{ false }}">
+<span style="font-size:14px">Accepted: <b>{{Q.accName}}</b>. Accepting is not binding.</span>
+<span style="font-size:15px;font-weight:700">3 · Record the bind</span>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:#5A6577">Policy number from {{Q.accName}}<input value="{{Q.polno}}" onChange="{{Q.setPol}}" placeholder="e.g. KC-2026-118734" style="font:inherit;font-size:15px;min-height:44px;border:1px solid #CFC8BC;border-radius:10px;padding:0 12px;color:#1C2230"></label>
+<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer;min-height:44px"><input type="checkbox" onChange="{{Q.bindTog}}" style="width:22px;height:22px;flex:none;margin-top:1px"><span>I’m the licensed producer and {{Q.accName}} has confirmed this policy is bound.</span></label>
+<sc-if value="{{Q.canBind}}" hint-placeholder-val="{{ false }}"><button onClick="{{Q.bind}}" style="min-height:54px;border:0;border-radius:12px;background:#1E5E34;color:#FFFFFF;font:inherit;font-size:16px;font-weight:700;cursor:pointer">Record bind and create renewal</button></sc-if>
+<sc-if value="{{Q.bindHint}}" hint-placeholder-val="{{ true }}"><span style="font-size:13px;color:#5A6577">Enter the policy number and tick the box.</span></sc-if>
+</sc-if>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{Q.justBound}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="background:#E3F4E8;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px"><span style="font-size:17px;font-weight:700;color:#1E5E34">Bind recorded · {{Q.polno}}</span><span style="font-size:14px;color:#1E5E34">Logged with your name, licence and time. A renewal record now exists.</span><button onClick="{{Q.goRen}}" style="min-height:44px;border-radius:10px;border:1px solid #1E5E34;background:#FFFFFF;color:#1E5E34;font:inherit;font-size:14px;font-weight:700;cursor:pointer">Open renewal record ›</button></div>
+</sc-if>
+<sc-if value="{{Q.recBound}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:15px;background:#E3F4E8;color:#1E5E34;border-radius:12px;padding:12px">Bound (bind event on record).</p></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{showRenList}}" hint-placeholder-val="{{ false }}">
+<div style="padding:18px 20px 24px;display:flex;flex-direction:column;gap:12px">
+<h1 style="margin:0;font-family:'Plus Jakarta Sans',sans-serif;font-size:26px">Renewals</h1>
+<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px">
+<sc-for list="{{rchips}}" as="c" hint-placeholder-count="5"><button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid {{c.bd}};background:{{c.bg}};color:{{c.fg}};font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap">{{c.label}}</button></sc-for>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:14px;color:#5A6577">{{rcount}} policies</span><select value="{{rsort.val}}" onChange="{{rsort.change}}" aria-label="Sort" style="font:inherit;font-size:14px;min-height:40px;border:1px solid #CFC8BC;border-radius:10px;background:#FFFFFF;color:#1C2230"><option value="soon">Nearest expiry first</option><option value="inc">Biggest increase first</option></select><button onClick="{{toggleMore}}" style="min-height:40px;border:0;background:transparent;font:inherit;font-size:14px;font-weight:700;color:#242B3E;cursor:pointer;padding:0">{{moreLabel}}</button></div>
+<sc-if value="{{more}}" hint-placeholder-val="{{ false }}">
+<div style="background:#FFFFFF;border:1px solid #E4E0D8;border-radius:12px;padding:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:#5A6577">Business type<select value="{{frBt.val}}" onChange="{{frBt.change}}" style="font:inherit;font-size:15px;min-height:44px;border:1px solid #CFC8BC;border-radius:10px;background:#FFFFFF;color:#1C2230">__OPT_BT__</select></label>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:#5A6577">State<select value="{{frSt.val}}" onChange="{{frSt.change}}" style="font:inherit;font-size:15px;min-height:44px;border:1px solid #CFC8BC;border-radius:10px;background:#FFFFFF;color:#1C2230">__OPT_ST__</select></label>
+</div>
+</sc-if>
+<sc-for list="{{rrows}}" as="r" hint-placeholder-count="4">
+<button onClick="{{r.open}}" style="text-align:left;font:inherit;color:inherit;background:#FFFFFF;border:1px solid #E4E0D8;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:5px;cursor:pointer">
+<span style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;width:100%"><span style="font-size:17px;font-weight:700">{{r.co}}</span><span style="flex:none;background:{{r.tbg}};color:{{r.tfg}};font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px">{{r.flag}}</span></span>
+<span style="font-size:15px;color:#3A4152">{{r.ct}} · {{r.meta}}</span>
+<span style="font-size:15px;font-weight:600">{{r.price}}</span>
+<sc-if value="{{r.a.has}}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;color:#9B1C1C">{{r.a.why}} → {{r.a.next}}</span></sc-if>
+<span style="font-size:13px;color:#5A6577">{{r.sub}}</span>
+</button>
+</sc-for>
+<sc-if value="{{rmore}}" hint-placeholder-val="{{ false }}"><button onClick="{{showMore}}" style="min-height:48px;border-radius:12px;border:1px solid #242B3E;background:#FFFFFF;color:#242B3E;font:inherit;font-size:15px;font-weight:700;cursor:pointer">Show 20 more</button></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{showRenDetail}}" hint-placeholder-val="{{ false }}">
+<div style="padding:10px 20px 28px;display:flex;flex-direction:column;gap:14px">
+<button onClick="{{back}}" style="align-self:flex-start;min-height:44px;border:0;background:transparent;font:inherit;font-size:16px;font-weight:700;color:#242B3E;cursor:pointer;padding:0">‹ Renewals</button>
+<div style="display:flex;flex-direction:column;gap:4px">
+<h1 style="margin:0;font-family:'Plus Jakarta Sans',sans-serif;font-size:25px;line-height:1.2">{{P.co}}</h1>
+<p style="margin:0;font-size:16px;color:#3A4152">{{P.ct}} · {{P.meta}}</p>
+<p style="margin:0;font-size:14px;color:#5A6577">{{P.sub}}</p>
+<sc-if value="{{P.hasPol}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;color:#5A6577">Policy number {{P.polno}}</p></sc-if>
+</div>
+<div style="background:#FFFFFF;border:1px solid #E4E0D8;border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+<div style="display:flex;flex-direction:column"><span style="font-size:13px;color:#5A6577">Expires</span><span style="font-size:18px;font-weight:700">{{P.rd}}</span><span style="font-size:14px">{{P.dtr}}</span></div>
+<div style="display:flex;flex-direction:column"><span style="font-size:13px;color:#5A6577">Current → proposed</span><span style="font-size:18px;font-weight:700">{{P.inc}}</span><span style="font-size:14px">{{P.old}} → {{P.nw}}</span></div>
+<div style="grid-column:1 / -1;display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;color:#5A6577">Incumbent: {{P.car}}</span><span style="align-self:flex-start;background:{{P.itbg}};color:{{P.itfg}};font-size:13px;font-weight:600;padding:4px 10px;border-radius:10px">{{P.incTxt}}</span></div>
+</div>
+<sc-if value="{{P.atRisk}}" hint-placeholder-val="{{ true }}">
+<div style="background:#FDE8E7;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+<span style="font-size:15px;font-weight:700;color:#9B1C1C">Why at risk</span>
+<sc-for list="{{P.risks}}" as="x" hint-placeholder-count="2"><span style="font-size:14px;color:#3A4152">• {{x.r}}</span></sc-for>
+<span style="font-size:12px;color:#5A6577">Evidence: loss rates from this year’s 1,007 renewals in the data pack.</span>
+</div>
+</sc-if>
+<sc-if value="{{P.ok}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:15px;background:#E3F4E8;color:#1E5E34;border-radius:12px;padding:12px">No risk signs. The assistant checks again 90 days before expiry.</p></sc-if>
+<div style="background:#FFFFFF;border:1px solid #E4E0D8;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px">
+<span style="font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#7A5A2E">Contact history</span>
+<sc-if value="{{P.noHist}}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;color:#5A6577">No contact yet.</span></sc-if>
+<sc-for list="{{P.hist}}" as="h" hint-placeholder-count="1"><span style="font-size:14px">• {{h.h}}</span></sc-for>
+<span style="font-size:15px;font-weight:700;margin-top:4px">Next: {{P.nextAct}}</span>
+</div>
+
+<sc-if value="{{P.notNew}}" hint-placeholder-val="{{ true }}">
+<h2 style="margin:4px 0 0;font-family:'Plus Jakarta Sans',sans-serif;font-size:19px">1 · Talk to {{P.first}}</h2>
+<div style="background:#FFFFFF;border:1px solid #E4E0D8;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;gap:8px"><sc-for list="{{P.chans}}" as="c" hint-placeholder-count="3"><button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="flex:1;min-height:44px;border-radius:10px;border:1px solid {{c.bd}};background:{{c.bg}};color:{{c.fg}};font:inherit;font-size:14px;font-weight:600;cursor:pointer">{{c.label}}</button></sc-for></div>
+<span style="font-size:13px;color:#5A6577">Drafted by the assistant. Edit, then you call or send.</span>
+<p style="margin:0;font-size:15px;line-height:1.45;background:#FBFBF9;border:1px solid #E4E0D8;border-radius:10px;padding:12px;white-space:pre-line">{{P.msg}}</p>
+<sc-if value="{{P.msgOpen}}" hint-placeholder-val="{{ true }}"><button onClick="{{P.sendMsg}}" style="min-height:52px;border:0;border-radius:12px;background:#242B3E;color:#FFFFFF;font:inherit;font-size:16px;font-weight:700;cursor:pointer">{{P.sendLabel}}</button></sc-if>
+<sc-if value="{{P.msgSent}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size:14px;font-weight:700;color:#1E5E34">Logged in contact history.</span></sc-if>
+</div>
+
+<h2 style="margin:4px 0 0;font-family:'Plus Jakarta Sans',sans-serif;font-size:19px">2 · Re-market</h2>
+<span style="font-size:14px;color:#5A6577;margin-top:-8px">Same appetite engine as new business. {{P.sizeNote}}</span>
+<sc-for list="{{P.alt}}" as="m" hint-placeholder-count="2">
+<div style="background:#FFFFFF;border:2px solid {{m.bd}};border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:5px">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span style="font-size:16px;font-weight:700">{{m.name}}</span><span style="flex:none;background:{{m.tbg}};color:{{m.tfg}};font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px">{{m.stat}}</span></div>
+<span style="font-size:14px"><b>Reason:</b> {{m.reason}}</span>
+<span style="font-size:13px;color:#5A6577"><b>Evidence:</b> {{m.evLine}}</span>
+<span style="font-size:13px;color:#5A6577">{{m.rate}}</span>
+<button onClick="{{m.toggle}}" aria-pressed="{{m.on}}" style="min-height:44px;border-radius:10px;border:1px solid #242B3E;background:#FFFFFF;color:#242B3E;font:inherit;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px"><span style="width:20px;height:20px;border-radius:5px;border:2px solid #242B3E;background:{{m.tick}};display:inline-block"></span>Include</button>
+</div>
+</sc-for>
+<sc-if value="{{P.canRem}}" hint-placeholder-val="{{ true }}"><button onClick="{{P.remarket}}" style="min-height:54px;border:0;border-radius:12px;background:#242B3E;color:#FFFFFF;font:inherit;font-size:16px;font-weight:700;cursor:pointer">Confirm: re-market to {{P.nAlt}} markets</button></sc-if>
+<sc-if value="{{P.rsent}}" hint-placeholder-val="{{ false }}">
+<div style="background:#FFFFFF;border:2px solid #242B3E;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:16px;font-weight:700">3 · Quotes returned</span>
+<span style="font-size:13px;color:#7A4E0B;background:#FDF3DC;border-radius:8px;padding:6px 10px">Example quotes for the prototype; amounts are illustrative.</span>
+<sc-for list="{{P.rq}}" as="o" hint-placeholder-count="2">
+<div style="border:1px solid #E4E0D8;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between"><span style="font-size:15px;font-weight:700">{{o.name}}</span><span style="font-size:15px;font-weight:700">{{o.prem}}</span></div><span style="align-self:flex-start;background:{{o.tbg}};color:{{o.tfg}};font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px">{{o.st}}</span><sc-if value="{{o.canVer}}" hint-placeholder-val="{{ true }}"><button onClick="{{o.ver}}" style="min-height:44px;border-radius:10px;border:0;background:#242B3E;color:#FFFFFF;font:inherit;font-size:14px;font-weight:700;cursor:pointer">Verify quote</button></sc-if></div>
+</sc-for>
+<span style="font-size:14px;color:#5A6577">{{P.cur}} · {{P.nWait}} more pending</span>
+<div style="display:flex;gap:8px;align-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#242B3E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span style="font-size:15px;font-weight:700">Licensed producer only</span></div>
+<sc-if value="{{P.notShared}}" hint-placeholder-val="{{ true }}">
+<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer;min-height:44px"><input type="checkbox" onChange="{{P.ackTog}}" style="width:22px;height:22px;flex:none;margin-top:1px"><span>I’ve verified the cover matches the current policy and approve sharing these options.</span></label>
+<sc-if value="{{P.canShare}}" hint-placeholder-val="{{ false }}"><button onClick="{{P.share}}" style="min-height:52px;border:0;border-radius:12px;background:#242B3E;color:#FFFFFF;font:inherit;font-size:16px;font-weight:700;cursor:pointer">Share options with {{P.first}}</button></sc-if>
+<sc-if value="{{P.shareHint}}" hint-placeholder-val="{{ true }}"><span style="font-size:13px;color:#5A6577">Verify at least one quote and tick the box.</span></sc-if>
+</sc-if>
+<sc-if value="{{P.shared}}" hint-placeholder-val="{{ false }}">
+<span style="font-size:15px;font-weight:700">4 · Record {{P.first}}’s decision</span>
+<sc-if value="{{P.noOut}}" hint-placeholder-val="{{ true }}"><sc-for list="{{P.outs}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" style="min-height:46px;border-radius:10px;border:1px solid #242B3E;background:#FFFFFF;color:#242B3E;font:inherit;font-size:14px;font-weight:700;cursor:pointer">{{o.label}}</button></sc-for></sc-if>
+<sc-if value="{{P.hasOut}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;font-size:14px;color:#1E5E34;background:#E3F4E8;border-radius:10px;padding:10px 12px">Outcome recorded: {{P.outTxt}}. Outcomes are used to check whether the risk flags predict real losses.</p></sc-if>
+</sc-if>
+</div>
+</sc-if>
+</sc-if>
+</div>
+</sc-if>
+
+</div>
+<nav aria-label="Main" style="flex:none;background:#FFFFFF;border-top:1px solid #E4E0D8;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="4"><button onClick="{{n.go}}" aria-current="{{n.cur}}" style="min-height:62px;border:0;border-top:3px solid {{n.bar}};background:#FFFFFF;font:inherit;font-size:15px;font-weight:{{n.w}};color:{{n.fg}};cursor:pointer">{{n.label}}</button></sc-for>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var DATA = __DATA__;
+__LOGIC__
+</script>
+</body>
+</html>
