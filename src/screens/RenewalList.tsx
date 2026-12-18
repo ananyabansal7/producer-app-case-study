@@ -48,7 +48,7 @@ export default function RenewalList() {
         return (
           <Link key={p.id} to={'/renewals/' + p.id} className="card">
             <span className="stack gap8">
-              <span className="stack gap4"><span className="co">{p.co}</span><span className="id">Policy {p.id} · {p.ct}</span></span>
+              <span className="stack gap4"><span className="who">{p.ct}</span><span className="lid">Policy {p.id}</span><span className="biz">Business: {p.co}</span></span>
               <Pill kind={f.kind} icon={f.icon}>{f.t}</Pill>
             </span>
             <span className="muted">{p.isNew ? 'Started today · renews 30 Nov 2027' : 'Renews ' + dshort(p.rd) + ' · ' + p.dtr + ' days left'}</span>

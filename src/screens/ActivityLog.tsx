@@ -18,7 +18,7 @@ export default function ActivityLog() {
 
   return (
     <div className="page detail">
-      <BackLink to="/" label="Today" />
+      <BackLink to="/" label="Home" />
       <h1 className="h1">What the assistant did</h1>
       <p className="lead-text">The assistant drafts, fills in and sends reminders. It never recommends cover, shares quotes or confirms a policy.</p>
 

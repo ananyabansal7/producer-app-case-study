@@ -16,7 +16,7 @@ import { ConfirmSheet, ToastBar } from './components/Overlays';
 import { Icon, type IconName } from './components/ui';
 
 const TABS: { to: string; label: string; icon: IconName; end?: boolean }[] = [
-  { to: '/', label: 'Today', icon: 'home', end: true },
+  { to: '/', label: 'Home', icon: 'home', end: true },
   { to: '/leads', label: 'Leads', icon: 'leads' },
   { to: '/quotes', label: 'Quotes', icon: 'quotes' },
   { to: '/renewals', label: 'Renewals', icon: 'renew' },
@@ -48,7 +48,7 @@ export default function App() {
       <ScrollTop />
       <div className="proto-strip">Prototype · case study · nothing here is real</div>
       <header className="topbar">
-        <Link to="/" aria-label="Renegade Insurance, go to Today"><img src="/renegade-logo.svg" alt="Renegade Insurance" /></Link>
+        <Link to="/" aria-label="Renegade Insurance, go to Home"><img src="/renegade-logo.svg" alt="Renegade Insurance" /></Link>
         <Link to="/help" className="help-btn"><Icon name="help" />Help</Link>
       </header>
       <main className="main">

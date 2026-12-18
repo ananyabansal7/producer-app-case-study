@@ -18,7 +18,7 @@ export default function HelpPage() {
   const { reset, confirm, toast } = useStore();
   return (
     <div className="page detail">
-      <BackLink to="/" label="Today" />
+      <BackLink to="/" label="Home" />
       <h1 className="h1">Help</h1>
 
       <div className="card">
@@ -31,7 +31,7 @@ export default function HelpPage() {
       <div className="card">
         <span className="h3">How the app works</span>
         <ol style={{ margin: 0, paddingLeft: 22, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <li><b>Today</b> shows the few things that need you first.</li>
+          <li><b>Home</b> shows the few things that need you first.</li>
           <li><b>Leads</b>: complete the application, pick insurers, submit.</li>
           <li><b>Quotes</b>: check each quote, share it, record the customer’s answer and the policy number.</li>
           <li><b>Renewals</b>: call customers whose price went up and shop other insurers.</li>

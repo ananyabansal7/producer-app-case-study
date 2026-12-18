@@ -16,7 +16,7 @@ export interface UiState {
 }
 
 const emptyUi = (): UiState => ({
-  fl: { chip: 'all', stage: 'new', bt: 'All types', st: 'All states', q: '' },
+  fl: { chip: 'all', stage: 'allst', bt: 'All types', st: 'All states', q: '' },
   fq: { chip: 'open', bt: 'All types', st: 'All states', q: '' },
   fr: { chip: 'att', bt: 'All types', st: 'All states', sort: 'soon', q: '' },
   limit: 20,

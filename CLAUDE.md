@@ -49,8 +49,10 @@ Routes should be real URLs (e.g. /leads/L0331) so the interviewer can deep-link.
 ## Design rules for producers 50+ on phones (added after first build)
 - Body text 17–18px, headings 22–26px, buttons 48–56px tall. No dense tables.
 - Plain English: "insurer" not "market", "Waiting for insurer response", "Needs confirmation", "Record the policy number" (bind).
-- Lists, Today and summaries never show insurer names: show company, lead/policy ID and contact. Insurer names appear only after a tap (detail steps, expandable sections, confirm dialogs).
+- Lists, Home and summaries never show insurer names. Lead the card with the contact person’s name, then the lead/policy ID (both bold), then "Business: …". Insurer names appear only after a tap (detail steps, expandable sections, confirm dialogs).
 - Status always icon + words: green "Eligible under recorded rules", amber "Needs confirmation", red "Ineligible under recorded rules".
 - Detail screens: name, ID, status and next step first; then numbered steps; sources and history in expandable sections.
 - Confirm before submitting, sharing, re-marketing and recording a policy. Success message after each action, with Undo where it can be undone. Drafts and typed answers are saved, never discarded.
 - Help button on every screen, "How does this work?" next to unfamiliar features, a support phone number on /help.
+- When the assistant fills application details, list each one with its source and an "AI" tag, before and after filling, with undo.
+- Ineligible insurers can be chosen anyway, with a warning on the card and in the submit confirmation.

@@ -54,7 +54,7 @@ export default function QuoteList() {
         return (
           <Link key={q.id} to={'/quotes/' + q.id} className="card">
             <span className="stack gap8">
-              <span className="stack gap4"><span className="co">{q.co}</span><span className="id">Lead {q.id} · {q.ct}</span></span>
+              <span className="stack gap4"><span className="who">{q.ct}</span><span className="lid">Lead {q.id}</span><span className="biz">Business: {q.co}</span></span>
               <Pill kind={f.kind} icon={f.icon}>{f.t}</Pill>
             </span>
             <span className="muted">{q.bt} · {q.st} · {mshort(q.rev)} sales · {q.isNew ? 'sent today' : 'sent ' + v.el + ' days ago'}</span>

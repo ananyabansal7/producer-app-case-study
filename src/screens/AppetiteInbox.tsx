@@ -50,7 +50,7 @@ export default function AppetiteInbox() {
 
   return (
     <div className="page detail">
-      <BackLink to="/" label="Today" />
+      <BackLink to="/" label="Home" />
       <h1 className="h1">Insurer rules to confirm</h1>
       <p className="lead-text">{left ? `${left} need${left === 1 ? 's' : ''} a quick decision.` : 'All done. Nothing waiting.'}</p>
       <Help>

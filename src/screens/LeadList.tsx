@@ -27,7 +27,7 @@ export default function LeadList() {
   return (
     <div className="page">
       <h1 className="h1">Leads</h1>
-      <Seg label="Lead stage" value={fl.stage} onPick={(k) => setF('fl', 'stage', k)} options={[{ key: 'new', label: 'New' }, { key: 'sub', label: 'Submitted' }, { key: 'allst', label: 'All' }]} />
+      <Seg label="Lead stage" value={fl.stage} onPick={(k) => setF('fl', 'stage', k)} options={[{ key: 'allst', label: 'All' }, { key: 'new', label: 'New' }, { key: 'sub', label: 'Submitted' }]} />
       <ListControls q={fl.q} onQ={(v) => setF('fl', 'q', v)} show={fl.chip} onShow={(v) => setF('fl', 'chip', v)} shows={shows}
         bt={fl.bt} st={fl.st} onBt={(v) => setF('fl', 'bt', v)} onSt={(v) => setF('fl', 'st', v)} placeholder="Search name or lead ID" />
       <span className="muted">{lshow.length} lead{lshow.length === 1 ? '' : 's'} · newest first</span>
@@ -37,7 +37,7 @@ export default function LeadList() {
         return (
           <Link key={l.id + (l.sub ? 's' : 'n')} to={'/leads/' + l.id} className="card">
             <span className="stack gap8">
-              <span className="stack gap4"><span className="co">{l.co}</span><span className="id">Lead {l.id} · {l.ct}</span></span>
+              <span className="stack gap4"><span className="who">{l.ct}</span><span className="lid">Lead {l.id}</span><span className="biz">Business: {l.co}</span></span>
               <Pill kind={flag.kind}>{flag.t}</Pill>
             </span>
             <span className="muted">{l.bt} · {l.st} · {mshort(l.rev)} sales · received {ago(l.date)}</span>

@@ -74,8 +74,9 @@ export default function RenewalDetail() {
     <div className="page detail">
       <BackLink to="/renewals" label="Renewals" />
       <div className="stack gap8">
-        <h1 className="h1">{P.co}</h1>
-        <span className="id" style={{ fontSize: 18 }}>Policy {P.id} · {P.ct}</span>
+        <h1 className="h1">{P.ct}</h1>
+        <span className="lid" style={{ fontSize: 22 }}>Policy {P.id}</span>
+        <span className="biz">Business: {P.co}</span>
         <Pill kind={f.kind} icon={f.icon} className="self-start">{f.t}</Pill>
         <span className="muted">{P.bt} · {P.st} · {P.lob}{P.polno ? ' · policy number ' + P.polno : ''}</span>
       </div>

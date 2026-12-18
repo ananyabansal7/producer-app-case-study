@@ -233,3 +233,14 @@ details.help > .inner { padding: 0 14px 14px; font-size: 17px; display: flex; fl
 .cust .claims button.on { background: var(--navy); color: #fff; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
 .stack > .pill { align-self: flex-start; }
+
+.who { font-size: 22px; font-weight: 800; line-height: 1.2; color: var(--ink); }
+.lid { font-size: 19px; font-weight: 800; color: var(--navy); }
+.biz { font-size: 17px; color: var(--slate); }
+
+.ai-box { border: 2px dashed #B9A27E; background: #FBF7F0; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.ai-box.done { border-style: solid; border-color: #CFE3D4; background: #F3FAF5; }
+.ai-tag { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 26px; padding: 0 8px; border-radius: 8px; background: var(--navy); color: #fff; font-size: 14px; font-weight: 800; letter-spacing: .5px; }
+.ai-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ai-list li { display: flex; flex-direction: column; gap: 2px; padding-bottom: 10px; border-bottom: 1px solid var(--line, #E4E0D8); }
+.ai-list li:last-child { border-bottom: 0; padding-bottom: 0; }

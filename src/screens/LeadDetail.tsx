@@ -1,6 +1,6 @@
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useStore } from '../store';
-import { C, dday, ev, firstName, money } from '../logic/rules';
+import { C, dday, firstName, money } from '../logic/rules';
 import type { Chan } from '../logic/views';
 import type { Sub } from '../logic/data';
 import { BackLink, DoneLine, ELIG, Help, Icon, More, NextBox, Pill, Seg, Step, Tick } from '../components/ui';
@@ -10,6 +10,13 @@ export function askListFor(crit: string[], left: string[]): string[] {
   return (crit.length ? crit : left).slice(0, 3);
 }
 
+const AI_SRC: Record<string, string> = {
+  'Years in business': 'state business registry', 'Square footage': 'county property records', 'Employee count': 'the lead form',
+  'Building age': 'county property records', 'Business address': 'the lead form', 'Hours of operation': 'the company website',
+  Website: 'a web search for the business name', 'Operations description': 'the company website', 'Mailing address': 'state business registry',
+  'Contact phone': 'the lead form', Ownership: 'state business registry',
+};
+
 export default function LeadDetail() {
   const { id = '' } = useParams();
   const { d, s, put, unset, confirm, toast } = useStore();
@@ -18,6 +25,7 @@ export default function LeadDetail() {
   if (!L) return <Navigate to="/leads" replace />;
 
   const v = L.v, first = firstName(L.ct), ch: Chan = s.chan[L.id] || 'text';
+  const aiVal = (f: string): string => f === 'Years in business' ? L.yrs + (L.yrs === 1 ? ' year' : ' years') : f === 'Employee count' ? L.emp + ' staff' : '';
   let sel = s.sel[L.id];
   if (!sel) { sel = {}; v.mk.filter((m) => m.e.s === 'eligible').slice(0, 4).forEach((m) => { sel![m.m] = true; }); }
   const subM: Record<string, Sub> = {};
@@ -37,7 +45,8 @@ export default function LeadDetail() {
   const sendLabel = ch === 'call' ? 'I called ' + first + ' — log it' : ch === 'email' ? 'Send email to ' + first : 'Send text to ' + first;
 
   const elig = v.mk.filter((m) => m.e.s === 'eligible'), rev = v.mk.filter((m) => m.e.s === 'review'), inel = v.mk.filter((m) => m.e.s === 'ineligible');
-  const chosen = v.mk.filter((m) => sel![m.m] && m.e.s !== 'ineligible');
+  const chosen = v.mk.filter((m) => sel![m.m]);
+  const chosenInel = chosen.filter((m) => m.e.s === 'ineligible');
   const canSend = chosen.length > 0 && !L.sub;
   const pct = v.intake + '%', barc = v.intake < 70 ? '#B42318' : C.navy;
   const other = v.left.filter((f) => v.crit.indexOf(f) < 0);
@@ -50,6 +59,7 @@ export default function LeadDetail() {
         {sx && <span style={{ fontWeight: 700, color: 'var(--navy)' }}>{subTxt}</span>}
         {m.e.s === 'review' && !conf && <button className="btn-o amber" onClick={() => { put('conf', L.id + m.m); toast('Question sent to the rules team.', () => unset('conf', L.id + m.m)); }}>Ask the rules team to confirm</button>}
         {m.e.s === 'review' && conf && <DoneLine onUndo={() => unset('conf', L.id + m.m)}>Asked the rules team to confirm.</DoneLine>}
+        {!sx && !L.sub && m.e.s === 'ineligible' && <span className="small" style={{ color: 'var(--red)', fontWeight: 600 }}>The recorded rules say no. Choose anyway only if you know something the rules don’t; the insurer may decline.</span>}
         {!sx && !L.sub && (
           <button className="opt" aria-pressed={on} onClick={() => put('sel', L.id, { ...sel, [m.m]: !on })}>
             <Tick on={on} />{on ? 'Chosen for this application' : m.e.s === 'eligible' ? 'Choose this insurer' : 'Choose anyway'}
@@ -63,8 +73,9 @@ export default function LeadDetail() {
     title: `Submit to ${chosen.length} insurer${chosen.length > 1 ? 's' : ''}?`,
     body: (
       <div className="stack gap8">
-        <span>The assistant will send {L.co}’s application to:</span>
+        <span>The assistant will send {L.ct}’s application (business: {L.co}) to:</span>
         <ul>{chosen.map((m) => <li key={m.m}>{m.name}</li>)}</ul>
+        {chosenInel.length > 0 && <span style={{ color: 'var(--red)', fontWeight: 600 }}>You chose {chosenInel.map((m) => m.name).join(', ')} anyway, although the recorded rules say no.</span>}
         {v.crit.length > 0 && <span style={{ color: 'var(--amber)', fontWeight: 600 }}>Still missing: {v.crit.join(', ').toLowerCase()}. Some insurers may say no without it.</span>}
       </div>
     ),
@@ -80,10 +91,11 @@ export default function LeadDetail() {
     <div className="page detail">
       <BackLink to="/leads" label="Leads" />
       <div className="stack gap8">
-        <h1 className="h1">{L.co}</h1>
-        <span className="id" style={{ fontSize: 18 }}>Lead {L.id} · {L.ct}</span>
+        <h1 className="h1">{L.ct}</h1>
+        <span className="lid" style={{ fontSize: 22 }}>Lead {L.id}</span>
+        <span className="biz">Business: {L.co}</span>
         <Pill kind={L.sub ? 'navy' : v.att ? 'red' : 'green'} className="self-start">{L.sub ? 'Submitted' : v.att ? 'Needs you' : 'Ready to submit'}</Pill>
-        <span className="muted">{L.bt} · {L.st} · {money(L.rev)} sales · {L.emp} staff · {L.yrs} years in business</span>
+        <span className="muted">{L.bt} · {L.st} · {money(L.rev)} sales · {L.emp} staff · {L.yrs} {L.yrs === 1 ? "year" : "years"} in business</span>
       </div>
 
       {L.sub
@@ -101,12 +113,24 @@ export default function LeadDetail() {
             </div>
           ) : <span className="row start" style={{ color: 'var(--green)', fontWeight: 600 }}><Icon name="check" />All must-have details are in</span>}
           {canFill && (
-            <>
-              <button className="btn" onClick={() => { put('filled', L.id); toast(`Filled ${v.aiF.length} details from documents.`, () => put('filled', L.id, false)); }}>Fill {v.aiF.length} details for me</button>
-              <span className="small muted">The assistant uses the lead form, the company website and public records. You can undo it.</span>
-            </>
+            <div className="ai-box">
+              <span className="row start" style={{ fontWeight: 700, alignItems: 'flex-start' }}><span className="ai-tag">AI</span>The assistant can fill {v.aiF.length} details</span>
+              <ul className="ai-list">
+                {v.aiF.map((f) => <li key={f}><b>{f}</b><span className="small muted">from {AI_SRC[f] || 'public records'}</span></li>)}
+              </ul>
+              <button className="btn" onClick={() => { put('filled', L.id); toast(`Assistant filled ${v.aiF.length} details. Check them below.`, () => put('filled', L.id, false)); }}>Fill these {v.aiF.length} details for me</button>
+              <span className="small muted">You can check or undo each one afterwards.</span>
+            </div>
           )}
-          {!!s.filled[L.id] && <DoneLine onUndo={() => put('filled', L.id, false)}>Assistant filled {v.aiF.length} details: {v.aiF.join(', ').toLowerCase()}.</DoneLine>}
+          {!!s.filled[L.id] && v.aiF.length > 0 && (
+            <div className="ai-box done">
+              <span className="row start" style={{ fontWeight: 700, alignItems: 'flex-start' }}><span className="ai-tag">AI</span>Filled by the assistant · check before submitting</span>
+              <ul className="ai-list">
+                {v.aiF.map((f) => <li key={f}><span className="row start" style={{ gap: 6 }}><Icon name="check" color="var(--green)" size={20} /><span><b>{f}</b>{aiVal(f) ? ': ' + aiVal(f) : ''}</span></span><span className="small muted">Source: {AI_SRC[f] || 'public records'} · filled today</span></li>)}
+              </ul>
+              <button className="btn-o" onClick={() => { put('filled', L.id, false); toast('Assistant’s details removed.'); }}><Icon name="undo" />Undo all {v.aiF.length}</button>
+            </div>
+          )}
           {other.length > 0 && <More plain title={`See ${other.length} other missing details`}><span>{other.join(' · ')}</span></More>}
           <Help>
             <span><b>Must-have details</b> are the ones the possible insurers need before they will quote.</span>
@@ -142,7 +166,7 @@ export default function LeadDetail() {
           <span className="row start" style={{ alignItems: 'flex-start' }}><Icon name="check" color="var(--green)" /><span><b>{elig.length}</b> eligible under recorded rules</span></span>
           <span className="row start" style={{ alignItems: 'flex-start' }}><Icon name="alert" color="var(--amber)" /><span><b>{rev.length}</b> need confirmation</span></span>
           <span className="row start" style={{ alignItems: 'flex-start' }}><Icon name="x" color="var(--red)" /><span><b>{inel.length}</b> ineligible under recorded rules</span></span>
-          {!L.sub && <span style={{ fontWeight: 700 }}>{chosen.length} chosen for this application</span>}
+          {!L.sub && <span style={{ fontWeight: 700 }}>{chosen.length} chosen for this application{chosenInel.length ? ` (${chosenInel.length} chosen anyway)` : ''}</span>}
           <Help>
             <span>We check each insurer’s written rules: the type of business, the state and the size.</span>
             <span><b>{ELIG.eligible.label}</b>: the rules say yes. <b>{ELIG.review.label}</b>: the rule is old or informal, so ask first. <b>{ELIG.ineligible.label}</b>: the rules say no.</span>
@@ -153,19 +177,12 @@ export default function LeadDetail() {
         {rev.length > 0 && <More title={`See ${rev.length} that need confirmation`}>{rev.map(card)}</More>}
         {inel.length > 0 && (
           <More title={`See ${inel.length} ineligible insurers`}>
-            {inel.map((m) => (
-              <div key={m.m} className="stack gap4" style={{ paddingBottom: 10, borderBottom: '1px solid #EEECE8' }}>
-                <b>{m.name}</b>
-                <Pill kind="red" icon="x" className="self-start">{ELIG.ineligible.label}</Pill>
-                <span>{m.e.reason}</span>
-                <span className="small muted">Source: {ev(m.e.src).line}</span>
-              </div>
-            ))}
+            {inel.map(card)}
           </More>
         )}
         {elig.length + rev.length === 0 && <div className="box red"><span>No insurer is eligible under recorded rules. A colleague will place this by hand; it is never dropped.</span></div>}
         {canSend && <button className="btn" onClick={submit}>Submit to {chosen.length} insurer{chosen.length > 1 ? 's' : ''}…</button>}
-        {!L.sub && chosen.length === 0 && elig.length + rev.length > 0 && <span className="muted">Open the insurer list and choose at least one.</span>}
+        {!L.sub && chosen.length === 0 && <span className="muted">Open the insurer list and choose at least one.</span>}
       </Step>
     </div>
   );

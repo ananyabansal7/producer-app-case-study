@@ -69,8 +69,9 @@ export default function QuoteDetail() {
     <div className="page detail">
       <BackLink to="/quotes" label="Quotes" />
       <div className="stack gap8">
-        <h1 className="h1">{Q.co}</h1>
-        <span className="id" style={{ fontSize: 18 }}>Lead {Q.id} · {Q.ct}</span>
+        <h1 className="h1">{Q.ct}</h1>
+        <span className="lid" style={{ fontSize: 22 }}>Lead {Q.id}</span>
+        <span className="biz">Business: {Q.co}</span>
         <Pill kind={f.kind} icon={f.icon} className="self-start">{f.t}</Pill>
         <span className="muted">{Q.bt} · {Q.st} · {money(Q.rev)} sales</span>
       </div>
