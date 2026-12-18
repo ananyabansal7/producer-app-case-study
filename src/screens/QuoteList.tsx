@@ -2,17 +2,26 @@ import { Link } from 'react-router-dom';
 import { useStore } from '../store';
 import { money, mshort } from '../logic/rules';
 import type { QuoteRow } from '../logic/views';
-import { AttLine, Chips, OPT_BT, OPT_SRC, OPT_ST, Pill, Select, ShowMore } from '../components/ui';
+import { Icon, Pill, ShowMore, matches } from '../components/ui';
+import ListControls from '../components/ListControls';
 import { filt } from './filters';
 
 export function quoteCounts(q: QuoteRow): string {
   const v = q.v;
-  return q.subs.length + ' submitted · ' + v.nq + ' quote' + (v.nq === 1 ? '' : 's') + ' · ' + v.nw + ' pending · ' + v.nd + ' declined';
+  return v.nq + ' quote' + (v.nq === 1 ? '' : 's') + ' · ' + v.nw + ' waiting · ' + v.nd + ' said no';
+}
+
+export function quoteFlag(q: QuoteRow) {
+  const v = q.v;
+  return v.stage === 'bound' ? { kind: 'green' as const, t: 'Policy confirmed', icon: 'check' as const }
+    : v.stage === 'lost' ? { kind: 'grey' as const, t: 'Lost', icon: 'x' as const }
+      : v.att ? { kind: v.att.kind === 'amber' ? 'amber' as const : 'red' as const, t: 'Needs you', icon: 'alert' as const }
+        : { kind: 'navy' as const, t: 'Waiting for insurers', icon: 'clock' as const };
 }
 
 export default function QuoteList() {
   const { d, s, ui, setUi, setF } = useStore();
-  const fq = ui.fq, qf = filt(d.quotes, fq);
+  const fq = ui.fq, qf = filt(d.quotes, fq).filter((q) => matches(fq.q, q.co, q.id, q.ct));
   const qt: Record<string, (q: QuoteRow) => boolean> = {
     open: (q) => q.v.stage === 'open',
     att: (q) => !!q.v.att,
@@ -24,9 +33,9 @@ export default function QuoteList() {
     bound: (q) => q.v.stage === 'bound',
     lost: (q) => q.v.stage === 'lost',
   };
-  const chips = [
-    ['open', 'Open'], ['att', 'At risk'], ['norep', 'No market response'], ['got', 'Quote received'], ['multi', 'Multiple responses'],
-    ['late', 'Follow-up overdue'], ['review', 'Ready for customer review'], ['bound', 'Bound'], ['lost', 'Lost'],
+  const shows = [
+    ['open', 'Open'], ['att', 'Need you'], ['late', 'Insurer reply overdue'], ['got', 'Quote received'], ['norep', 'No insurer has replied'],
+    ['review', 'Ready to share with customer'], ['multi', 'Two or more replies'], ['bound', 'Policy confirmed'], ['lost', 'Lost'],
   ].map(([key, label]) => ({ key, label, count: qf.filter(qt[key]).length }));
   const qshow = qf.filter(qt[fq.chip] || qt.open).sort((a, b) => {
     if (!!a.isNew !== !!b.isNew) return a.isNew ? -1 : 1;
@@ -36,29 +45,21 @@ export default function QuoteList() {
   return (
     <div className="page">
       <h1 className="h1">Quotes</h1>
-      <Chips value={fq.chip} onPick={(k) => setF('fq', 'chip', k)} defs={chips} />
-      <div className="row">
-        <span className="small muted">{qshow.length} leads · one row per lead · newest first</span>
-        <button className="link" onClick={() => setUi({ more: !ui.more })}>{ui.more ? 'Hide filters' : 'More filters'}</button>
-      </div>
-      {ui.more && (
-        <div className="card grid2" style={{ padding: 12, display: 'grid' }}>
-          <Select label="Business type" value={fq.bt} options={OPT_BT} onChange={(v) => setF('fq', 'bt', v)} />
-          <Select label="State" value={fq.st} options={OPT_ST} onChange={(v) => setF('fq', 'st', v)} />
-          <Select label="Lead source" value={fq.src} options={OPT_SRC} onChange={(v) => setF('fq', 'src', v)} wide />
-        </div>
-      )}
-      {qshow.length === 0 && <p className="p muted">No quotes match these filters.</p>}
+      <ListControls q={fq.q} onQ={(v) => setF('fq', 'q', v)} show={fq.chip} onShow={(v) => setF('fq', 'chip', v)} shows={shows}
+        bt={fq.bt} st={fq.st} onBt={(v) => setF('fq', 'bt', v)} onSt={(v) => setF('fq', 'st', v)} placeholder="Search name or lead ID" />
+      <span className="muted">{qshow.length} customer{qshow.length === 1 ? '' : 's'} · newest first</span>
+      {qshow.length === 0 && <p className="p muted">Nothing matches. Try “Open” or clear the search.</p>}
       {qshow.slice(0, ui.limit).map((q) => {
-        const v = q.v;
-        const kind = v.stage === 'bound' ? 'green' : v.stage === 'lost' ? 'grey' : v.att ? (v.att.kind === 'amber' ? 'amber' : 'red') : 'navy';
+        const v = q.v, f = quoteFlag(q);
         return (
-          <Link key={q.id} to={'/quotes/' + q.id} className="card" style={{ gap: 5 }}>
-            <span className="row top"><span className="co">{q.co}</span><Pill kind={kind}>{v.stage === 'bound' ? 'Bound' : v.stage === 'lost' ? 'Lost' : v.att ? 'Needs you' : 'In market'}</Pill></span>
-            <span style={{ fontSize: 15, color: 'var(--ink2)' }}>{q.ct} · {q.bt} · {q.st} · {mshort(q.rev)} sales</span>
-            <span style={{ fontSize: 15, fontWeight: 600 }}>{quoteCounts(q)}</span>
-            <AttLine a={v.att} />
-            <span className="tiny muted">{(q.isNew ? 'Submitted today' : 'First submitted ' + v.el + ' days ago') + (v.best ? ' · lowest ' + money(v.best) : '')}</span>
+          <Link key={q.id} to={'/quotes/' + q.id} className="card">
+            <span className="stack gap8">
+              <span className="stack gap4"><span className="co">{q.co}</span><span className="id">Lead {q.id} · {q.ct}</span></span>
+              <Pill kind={f.kind} icon={f.icon}>{f.t}</Pill>
+            </span>
+            <span className="muted">{q.bt} · {q.st} · {mshort(q.rev)} sales · {q.isNew ? 'sent today' : 'sent ' + v.el + ' days ago'}</span>
+            <span style={{ fontWeight: 600 }}>{quoteCounts(q)}{v.best ? ' · lowest ' + money(v.best) : ''}</span>
+            {v.att && <span className="next row start" style={{ alignItems: 'flex-start' }}>Next: {v.att.next} <Icon name="arrow" size={20} /></span>}
           </Link>
         );
       })}

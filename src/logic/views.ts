@@ -39,13 +39,16 @@ export interface FlowState {
   stopChase: Record<string, boolean>;
   // Prototype shortcut: simulated market replies on a lead submitted in this session.
   simq: Record<string, boolean>;
+  // Edited message drafts (id + channel) and customer form answers, so typing is never lost.
+  draft: Record<string, string>;
+  cust: Record<string, Record<string, string>>;
 }
 
 export const emptyFlow = (): FlowState => ({
   filled: {}, asked: {}, chan: {}, sel: {}, sent: {}, conf: {},
   follow: {}, verified: {}, extra: {}, share: {}, shareAck: {}, shared: {}, decision: {}, polno: {}, bindAck: {}, bound: {},
   rmsg: {}, rchan: {}, rsel: {}, rsent: {}, rver: {}, rack: {}, rshare: {}, rout: {},
-  inbox: {}, custDone: {}, stopChase: {}, simq: {},
+  inbox: {}, custDone: {}, stopChase: {}, simq: {}, draft: {}, cust: {},
 });
 
 // ---------- leads ----------
@@ -68,9 +71,9 @@ export function leadView(s: FlowState, l: Lead): LeadView {
   const assess = cand.filter((m) => m.gaps.length === 0).length;
   const nElig = mk.filter((m) => m.e.s === 'eligible').length;
   let att: Attention | null = null;
-  if (nElig + cand.length === 0) att = A('No market eligible under recorded rules', '15 markets checked for ' + l.bt.toLowerCase() + ' in ' + l.st + ' at ' + mshort(l.rev), 'Place by hand or ask a wholesaler');
-  else if (crit.length) att = A(crit.length + ' critical field' + (crit.length > 1 ? 's' : '') + ' missing', crit.join(', ') + ': needed by ' + (cand.length - assess) + ' of ' + cand.length + ' candidate markets', 'Request information from the customer');
-  else if (nElig === 0) att = A('Only needs-review markets', 'No market is eligible on written, current rules', 'Request confirmation from a market');
+  if (nElig + cand.length === 0) att = A('No insurer can take this under recorded rules', '15 insurers checked for ' + l.bt.toLowerCase() + ' in ' + l.st + ' at ' + mshort(l.rev) + ' sales', 'Place it by hand or ask a wholesaler');
+  else if (crit.length) att = A(crit.length + ' must-have detail' + (crit.length > 1 ? 's' : '') + ' missing', crit.join(', ') + ': needed by ' + (cand.length - assess) + ' of ' + cand.length + ' possible insurers', 'Ask ' + firstName(l.ct) + ' for the missing details');
+  else if (nElig === 0) att = A('Every possible insurer needs confirming first', 'No insurer is eligible on written, current rules', 'Ask an insurer to confirm');
   return { miss, aiF, left, intake, mk, cand, crit, assess, nElig, att, ready: crit.length === 0 && nElig > 0 };
 }
 
@@ -122,10 +125,11 @@ export function quoteView(s: FlowState, q: Quote): QuoteView {
   const dec = s.decision[q.id];
   let att: Attention | null = null;
   if (stage === 'open') {
-    if (late.length) att = A('No market response after 5 business days', DATA.mn[late[0].m] + ' submitted ' + dday(late[0].sd) + ', ' + bdays(late[0].sd) + ' business days ago' + (late.length > 1 ? ' (+' + (late.length - 1) + ' more)' : ''), 'Review or send a follow-up');
-    else if (unver) att = A(unver + ' quote' + (unver > 1 ? 's' : '') + ' received, not verified', 'Quotes stay unverified until you check premium, limits and exclusions', 'Verify the quotes', 'amber');
-    else if (nv && !s.shared[q.id]) att = A('Verified quotes not yet with the customer', nv + ' verified quote' + (nv > 1 ? 's' : '') + ' ready', 'Review and share with ' + firstName(q.ct), 'amber');
-    else if (dec && dec !== 'none' && !s.bound[q.id]) att = A('Customer accepted; bind not recorded', firstName(q.ct) + ' accepted ' + DATA.mn[dec], 'Record the bind', 'amber');
+    // Plain wording, no insurer names: names appear only when the producer opens the detail.
+    if (late.length) att = A('No reply from ' + (late.length > 1 ? late.length + ' insurers' : 'an insurer') + ' after 5 business days', 'Sent ' + dday(late[0].sd) + ', ' + bdays(late[0].sd) + ' business days ago, and no answer yet', 'Send a reminder', 'red');
+    else if (unver) att = A(unver + ' quote' + (unver > 1 ? 's' : '') + ' to check', 'A quote stays “not yet checked” until you review the price, limits and exclusions', 'Check the quote' + (unver > 1 ? 's' : ''), 'amber');
+    else if (nv && !s.shared[q.id]) att = A('Checked quotes not yet sent to ' + firstName(q.ct), nv + ' checked quote' + (nv > 1 ? 's' : '') + ' ready to share', 'Share with ' + firstName(q.ct), 'amber');
+    else if (dec && dec !== 'none' && !s.bound[q.id]) att = A(firstName(q.ct) + ' said yes; policy not confirmed yet', 'Saying yes does not start cover. The policy starts when you record the insurer’s policy number.', 'Record the policy number', 'amber');
   }
   return { nq, nd, nw, nv, unver, late: late.length, best, stage, el: q.fel, att, resp: nq + nd };
 }
@@ -147,12 +151,12 @@ export interface RenView { risk: string[]; att: Attention | null; contacted: boo
 export function renView(s: FlowState, p: Renewal): RenView {
   const risk: string[] = [];
   if (p.isNew) return { risk: [], att: null, contacted: true };
-  if (p.car === 'Kestrel Insurance') risk.push('Carrier isn’t in our market list, so its appetite can’t be checked. Kestrel lost 7 of 7 renewals this year.');
-  if (p.pol === 1 && p.inc >= 15) risk.push('One policy with us and a 15%+ increase: 50.3% of these left this year (n=169).');
-  if (p.inc >= 20) risk.push('Premium up 20% or more: 31.7% of these were lost.');
-  if (p.inc >= 10 && !p.ct2) risk.push('Premium up 10%+ with no contact yet: 27.6% were lost (63 of 228).');
+  if (p.car === 'Kestrel Insurance') risk.push('This insurer isn’t on our list, so we can’t check its rules. Kestrel lost 7 of 7 renewals this year.');
+  if (p.pol === 1 && p.inc >= 15) risk.push('Only one policy with us and the price is up 15% or more: 50.3% of these customers left this year (169 cases).');
+  if (p.inc >= 20) risk.push('Price up 20% or more: 31.7% of these customers were lost.');
+  if (p.inc >= 10 && !p.ct2) risk.push('Price up 10% or more and nobody has called yet: 27.6% of these were lost (63 of 228).');
   const contacted = p.ct2 || !!s.rmsg[p.id];
-  const att = risk.length && !contacted && p.dtr <= 60 ? A('Renews in ' + p.dtr + ' days; premium ' + (p.inc >= 0 ? '+' : '') + p.inc + '%', risk[0], 'Contact ' + firstName(p.ct) + ' and explore alternatives') : null;
+  const att = risk.length && !contacted && p.dtr <= 60 ? A('Renews in ' + p.dtr + ' days; price up ' + p.inc + '%', risk[0], 'Call ' + firstName(p.ct) + ' and look at other insurers') : null;
   return { risk, att, contacted };
 }
 

@@ -1,71 +1,70 @@
-import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useStore } from '../store';
 import { firstName } from '../logic/rules';
 import { askListFor } from './LeadDetail';
 
 // What the customer sees after the producer sends the "a few details" message.
+// Answers are saved as they are typed, so nothing is lost if the page is left.
 export default function CustomerQuote() {
   const { id = '' } = useParams();
-  const { d, s, put } = useStore();
-  const [claims, setClaims] = useState<string | null>(null);
-  const [vals, setVals] = useState<Record<string, string>>({});
+  const { d, s, put, unset } = useStore();
   const L = d.newLeads.concat(d.subLeads).find((l) => l.id === id);
   if (!L) return <Navigate to="/leads" replace />;
 
   const first = firstName(L.ct);
   const asks = askListFor(L.v.crit, L.v.left);
+  const vals = s.cust[L.id] || {};
+  const set = (k: string, v: string) => put('cust', L.id, { ...vals, [k]: v });
   const done = !!s.custDone[L.id];
   const nMk = L.sub ? L.subs.length : L.v.cand.length;
   const pct = Math.max(L.v.intake, 10);
+  const claims = vals.__claims;
 
   return (
     <div className="cust">
-      <div className="cust-top">
-        <img src="/renegade-logo.svg" alt="Renegade Insurance" />
-        <span className="proto-badge">Prototype · case study</span>
-      </div>
+      <div className="cust-top"><img src="/renegade-logo.svg" alt="Renegade Insurance" /></div>
       {!done && (
-        <div style={{ padding: '22px 20px 28px' }} className="stack" >
-          <div className="stack gap6" style={{ marginBottom: 18 }}>
+        <div style={{ padding: '22px 20px 28px' }} className="stack">
+          <div className="stack gap8" style={{ marginBottom: 18 }}>
             <h1>Hi {first}, {asks.length + 1} quick questions to finish your quote</h1>
-            <p className="p" style={{ fontSize: 17, color: 'var(--ink2)' }}>For {L.co}. Insurers turn down applications with gaps, so these help you get more quotes.</p>
+            <p className="p" style={{ fontSize: 18, color: 'var(--ink2)' }}>For {L.co}. Insurers turn down applications with gaps, so these help you get more quotes.</p>
           </div>
-          <div style={{ height: 10, background: '#E5E7EB', borderRadius: 999, marginBottom: 18 }} aria-label={pct + '% complete'}>
-            <div style={{ width: pct + '%', height: 10, background: 'var(--green)', borderRadius: 999 }} />
+          <div style={{ height: 12, background: '#E5E7EB', borderRadius: 999, marginBottom: 20 }} aria-label={pct + '% complete'}>
+            <div style={{ width: pct + '%', height: 12, background: 'var(--green)', borderRadius: 999 }} />
           </div>
-          <form className="stack" style={{ gap: 18 }} onSubmit={(e) => { e.preventDefault(); put('custDone', L.id); }}>
+          <form className="stack" style={{ gap: 20 }} onSubmit={(e) => { e.preventDefault(); put('custDone', L.id); }}>
             {asks.map((f, i) => (
-              <div key={f} className="stack gap6">
+              <div key={f} className="stack gap8">
                 <label className="q" htmlFor={'f' + i}>{i + 1}. {question(f)}</label>
-                <input id={'f' + i} className="big" type="text" value={vals[f] || ''} onChange={(e) => setVals({ ...vals, [f]: e.target.value })} placeholder={placeholder(f)} />
+                <input id={'f' + i} className="big" type="text" value={vals[f] || ''} onChange={(e) => set(f, e.target.value)} placeholder={f === 'Current insurer' ? 'e.g. Acme Mutual' : ''} />
               </div>
             ))}
-            <fieldset style={{ border: 0, margin: 0, padding: 0 }} className="stack gap6">
+            <fieldset style={{ border: 0, margin: 0, padding: 0 }} className="stack gap8">
               <legend className="q" style={{ padding: 0, marginBottom: 8 }}>{asks.length + 1}. Insurance claims in the last 3 years</legend>
               <div className="claims">
-                {['0', '1', '2', '3+'].map((o) => <button type="button" key={o} className={claims === o ? 'on' : ''} aria-pressed={claims === o} onClick={() => setClaims(o)}>{o}</button>)}
+                {['0', '1', '2', '3+'].map((o) => <button type="button" key={o} className={claims === o ? 'on' : ''} aria-pressed={claims === o} onClick={() => set('__claims', o)}>{o}</button>)}
               </div>
             </fieldset>
-            <div className="stack gap6" style={{ background: 'var(--ltan)', borderRadius: 14, padding: 14 }}>
-              <span style={{ fontSize: 17, fontWeight: 700 }}>Optional: claims history from your insurer</span>
-              <span style={{ fontSize: 15, color: 'var(--ink2)' }}>A photo of your “loss runs” letter gets you faster quotes.</span>
-              <button type="button" className="btn-o lg" style={{ fontSize: 17 }} onClick={() => window.alert('Prototype: the camera would open here.')}>Take a photo</button>
+            <div className="stack gap8" style={{ background: 'var(--ltan)', borderRadius: 14, padding: 16 }}>
+              <span style={{ fontSize: 18, fontWeight: 700 }}>Optional: claims letter from your insurer</span>
+              <span style={{ color: 'var(--ink2)' }}>A photo of your “loss runs” letter gets you faster quotes.</span>
+              <button type="button" className="btn-o" onClick={() => window.alert('Prototype: the camera would open here.')}>Take a photo</button>
             </div>
-            <button type="submit" className="btn xl" style={{ minHeight: 60, fontSize: 19 }}>Send to Dave</button>
-            <p className="p" style={{ fontSize: 15, color: 'var(--slate)', textAlign: 'center' }}>Questions? Call Dave at (214) 555-0190</p>
+            <button type="submit" className="btn" style={{ minHeight: 60, fontSize: 20 }}>Send to Dave</button>
+            <p className="p" style={{ color: 'var(--slate)', textAlign: 'center' }}>Questions? Call Dave at (214) 555-0190</p>
           </form>
         </div>
       )}
       {done && (
-        <div role="status" style={{ padding: '28px 20px' }} className="stack gap10">
+        <div role="status" style={{ padding: '28px 20px' }} className="stack gap12">
           <h1>Thanks, {first}. You’re all set.</h1>
-          <p className="p" style={{ fontSize: 18, color: 'var(--ink2)' }}>Dave is sending your details to {nMk} insurer{nMk === 1 ? '' : 's'}.</p>
-          <p className="p" style={{ fontSize: 18, color: 'var(--ink2)' }}>You’ll get a text when your first quote arrives, <b>usually within 5 days</b>.</p>
+          <p className="p" style={{ fontSize: 19, color: 'var(--ink2)' }}>Dave is sending your details to {nMk} insurer{nMk === 1 ? '' : 's'}.</p>
+          <p className="p" style={{ fontSize: 19, color: 'var(--ink2)' }}>You’ll get a text when your first quote arrives, <b>usually within 5 days</b>.</p>
+          <button className="link" onClick={() => unset('custDone', L.id)}>Change my answers</button>
         </div>
       )}
       <div style={{ marginTop: 'auto', padding: '0 20px 24px' }}>
-        <Link to={'/leads/' + L.id} className="link" style={{ fontSize: 16 }}>‹ Back to the producer’s screen</Link>
+        <Link to={'/leads/' + L.id} className="btn-o">‹ Back to the producer’s screen</Link>
       </div>
     </div>
   );
@@ -85,7 +84,4 @@ function question(f: string): string {
     'Years in business': 'How many years have you been in business?',
   };
   return q[f] || f + '?';
-}
-function placeholder(f: string): string {
-  return f === 'Current insurer' ? 'e.g. Acme Mutual' : '';
 }

@@ -45,3 +45,12 @@ Routes should be real URLs (e.g. /leads/L0331) so the interviewer can deep-link.
 - Show a small "Prototype · case study" label on every screen.
 - Add `<meta name="robots" content="noindex">` and a robots.txt that disallows all.
 - Don't use a domain that looks like Renegade's own.
+
+## Design rules for producers 50+ on phones (added after first build)
+- Body text 17–18px, headings 22–26px, buttons 48–56px tall. No dense tables.
+- Plain English: "insurer" not "market", "Waiting for insurer response", "Needs confirmation", "Record the policy number" (bind).
+- Lists, Today and summaries never show insurer names: show company, lead/policy ID and contact. Insurer names appear only after a tap (detail steps, expandable sections, confirm dialogs).
+- Status always icon + words: green "Eligible under recorded rules", amber "Needs confirmation", red "Ineligible under recorded rules".
+- Detail screens: name, ID, status and next step first; then numbered steps; sources and history in expandable sections.
+- Confirm before submitting, sharing, re-marketing and recording a policy. Success message after each action, with Undo where it can be undone. Drafts and typed answers are saved, never discarded.
+- Help button on every screen, "How does this work?" next to unfamiliar features, a support phone number on /help.
